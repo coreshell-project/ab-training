@@ -62,4 +62,4 @@ AB 是 [CoreShell](https://coreshell-project.github.io/coreshell/) 的研究线�
 
 ## 这里没有的
 
-基因组权重不上传，研究账本不公开。本仓只讲方法和登记数字。
+基因组权重已在 coreshell 仓 src/ 开源，研究账本不公开。本仓只讲方法和登记数字。
