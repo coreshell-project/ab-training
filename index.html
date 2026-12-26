@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AB Training</title>
+<meta name="description" content="How two small looped models train each other with local edits, subtree grafting and an evaluation gate. No gradients.">
+<style>
+:root{--bg:#fcf9f2;--ink:#1e1e1e;--mut:#726c63;--red:#a63a2b;--line:#e5ded0;--card:#fffdf8}
+@media(prefers-color-scheme:dark){:root{--bg:#171512;--ink:#ece6da;--mut:#a39a8b;--red:#d97a63;--line:#33302a;--card:#1f1c18}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;overflow-wrap:break-word}
+main{max-width:880px;margin:0 auto;padding:28px 20px 64px;border-left:3px solid var(--red)}
+.top{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+.pill{display:inline-flex;align-items:center;height:36px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);text-decoration:none;font-weight:600;font-size:14px;cursor:pointer;white-space:nowrap}
+h1{font-family:Georgia,"Songti SC",serif;font-size:44px;margin:18px 0 4px}
+h2{font-family:Georgia,"Songti SC",serif;font-size:24px;margin:40px 0 6px}
+.lead{color:var(--mut);margin:0 0 8px;font-size:18px}
+.nums{display:flex;gap:28px;flex-wrap:wrap;margin:24px 0 8px}
+.nums div{min-width:110px}
+.nums b{display:block;font-size:34px;color:var(--red);font-variant-numeric:tabular-nums;line-height:1.1}
+.nums span{color:var(--mut);font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px 24px;margin:14px 0}
+.card p{margin:0 0 8px}.card p:last-child{margin-bottom:0}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+td,th{padding:6px 10px 6px 0;text-align:left;vertical-align:top}
+td.n,th.n{text-align:right}
+.mut{color:var(--mut)}
+.links{font-size:15px;margin:20px 0 0}
+.links a{color:var(--red);margin-right:18px;font-weight:600}
+footer{color:var(--mut);font-size:13px;margin-top:44px;border-top:1px solid var(--line);padding-top:16px}
+@media(max-width:560px){h1{font-size:34px}main{padding-top:76px}}
+</style>
+<style>/* typography 2026-12-26 Cuvii */
+body{text-autospace:normal}
+h1,h2,h3{text-wrap:balance}
+h1{letter-spacing:-0.03em}
+p,li{text-wrap:pretty}
+p{max-width:40ic}
+code{font-size:.875em}
+button{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+</style>
+</head>
+<body>
+<main>
+<div class="top">
+<button class="pill" id="langBtn" type="button">中文</button>
+<a class="pill" href="https://x.com/_chinaflow" rel="noopener">𝕏 <span data-en="About" data-zh="关于我">About</span></a>
+</div>
+
+<h1 data-en="AB Training" data-zh="AB 训练">AB Training</h1>
+<p class="lead" data-en="Two small looped models edit each other. No gradients, no teacher. A genome is the full weight vector, about 4,673 parameters, searched by mutation, crossover and selection." data-zh="两个小循环模型互相改对方。没有梯度，没有教师。基因组就是全部权重排成一串，约 4,673 个参数，靠变异、交叉、选择去搜。">Two small looped models edit each other. No gradients, no teacher. A genome is the full weight vector, about 4,673 parameters, searched by mutation, crossover and selection.</p>
+
+<div class="nums">
+<div><b>17</b><span data-en="tiers, one capability each" data-zh="档，一档一种能力">tiers, one capability each</span></div>
+<div><b>0</b><span data-en="gradient steps" data-zh="步梯度">gradient steps</span></div>
+<div><b>99.76</b><span data-en="sequence tier, registered" data-zh="序列档登记分">sequence tier, registered</span></div>
+</div>
+
+<h2 data-en="One generation" data-zh="一代怎么走">One generation</h2>
+<div class="card">
+<p data-en="1. A proposes a local edit to B's genome, or grafts a subtree of weights from another individual into B." data-zh="1. A 对 B 的基因组提一个局部编辑，或把另一个个体的权重子树嫁接到 B 身上。">1. A proposes a local edit to B's genome, or grafts a subtree of weights from another individual into B.</p>
+<p data-en="2. The edited copy is evaluated on the tier's task set." data-zh="2. 改完的副本在该档任务集上评估。">2. The edited copy is evaluated on the tier's task set.</p>
+<p data-en="3. It survives only through the evaluation gate: beat the parent on fitness, no regression on a held-out slice." data-zh="3. 过评估门才活：fitness 胜过亲本，留出验证集不退步。">3. It survives only through the evaluation gate: beat the parent on fitness, no regression on a held-out slice.</p>
+<p data-en="4. B does the same to A. The supervisor sets tiers, adoption lines and queue order. It never answers in the genomes' place." data-zh="4. B 对 A 做同样的事。监督者定档位、采用线和排队顺序，不代基因组答题。">4. B does the same to A. The supervisor sets tiers, adoption lines and queue order. It never answers in the genomes' place.</p>
+</div>
+<p data-en="Papers contribute principles only, and only when they need no training: selection rules, replacement rules, readout protocols. Skeletons are never copied wholesale." data-zh="论文只借原理，只借不用训练的：选择规则、替换规则、读出协议。骨架不整套照搬。">Papers contribute principles only, and only when they need no training: selection rules, replacement rules, readout protocols. Skeletons are never copied wholesale.</p>
+
+<h2 data-en="Adoption discipline" data-zh="采用纪律">Adoption discipline</h2>
+<p data-en="A score going up is not adoption. Arms, seeds and the line are pre-registered before the run. Crossing once is not enough; fresh seeds must cross again. Lines never move after results." data-zh="涨分不等于采用。几条臂、哪些种子、过哪条线，跑前预注册。单轮过线不算，新种子复核再过一次才算。线不许看完结果再挪。">A score going up is not adoption. Arms, seeds and the line are pre-registered before the run. Crossing once is not enough; fresh seeds must cross again. Lines never move after results.</p>
+<p data-en="Salt tests guard against self-deception: perturb the input so the mechanism should break, and the gain must disappear. Costs are reported in two columns, quality and measured cost. Same score, cheaper wins." data-zh="盐测防自欺：把输入扰动到机制应该失效，涨幅必须消失。成本双列报账，质量分加实测成本。同分选便宜的。">Salt tests guard against self-deception: perturb the input so the mechanism should break, and the gain must disappear. Costs are reported in two columns, quality and measured cost. Same score, cheaper wins.</p>
+
+<h2 data-en="Registered scores" data-zh="登记分">Registered scores</h2>
+<p class="mut" data-en="Credit is labelled per tier: genome, protocol, or deterministic primitive. A protocol gain is never credited to the genome." data-zh="每档功劳标注：基因组、协议、确定性原语。协议的功劳不记到基因组头上。">Credit is labelled per tier: genome, protocol, or deterministic primitive. A protocol gain is never credited to the genome.</p>
+<table>
+<tr><th data-en="Tier" data-zh="档">Tier</th><th class="n" data-en="Registered" data-zh="登记分">Registered</th><th data-en="Note" data-zh="备注">Note</th></tr>
+<tr><td data-en="Sequence" data-zh="序列">Sequence</td><td class="n">99.76</td><td data-en="closed; ensemble of 4 reaches 99.87" data-zh="已封档，集成 4 个到 99.87">closed; ensemble of 4 reaches 99.87</td></tr>
+<tr><td data-en="Skeleton / attention" data-zh="骨架/注意力">Skeleton / attention</td><td class="n">99.63</td><td data-en="current architecture re-measured" data-zh="现行架构重测">current architecture re-measured</td></tr>
+<tr><td>Rust</td><td class="n">98.67</td><td></td></tr>
+<tr><td data-en="English" data-zh="英语">English</td><td class="n">97.13</td><td data-en="past tense 96.95" data-zh="过去式 96.95">past tense 96.95</td></tr>
+<tr><td data-en="Math (median)" data-zh="数学（中位数）">Math (median)</td><td class="n">95.95</td><td data-en="readout refit, 1x cost" data-zh="读出重拟合，1 倍成本">readout refit, 1x cost</td></tr>
+<tr><td data-en="World model" data-zh="世界模型">World model</td><td class="n">95.24</td><td data-en="protocol plus deterministic rollout" data-zh="协议加确定性 rollout">protocol plus deterministic rollout</td></tr>
+<tr><td>JEPA</td><td class="n">92.37</td><td></td></tr>
+<tr><td data-en="Assembly" data-zh="汇编">Assembly</td><td class="n">82.35</td><td data-en="single run; ensemble of 32 reaches 99.99" data-zh="单跑，集成 32 个到 99.99">single run; ensemble of 32 reaches 99.99</td></tr>
+<tr><td data-en="Block judging" data-zh="判块">Block judging</td><td class="n">74.55</td><td data-en="wound: page-level generalization" data-zh="伤口是页级泛化">wound: page-level generalization</td></tr>
+<tr><td data-en="Continual" data-zh="持续">Continual</td><td class="n">71.04</td><td data-en="single run; ensemble of 8 reaches 84.33" data-zh="单跑，集成 8 个到 84.33">single run; ensemble of 8 reaches 84.33</td></tr>
+</table>
+<p data-en="Ensembles average predictions, never weights. Weight averaging collapses. Member error correlation decides the gain: low correlation cuts deep, above 0.8 averaging cannot fix a shared bias." data-zh="集成平均预测，不平均权重。权重平均会塌。成员误差相关决定涨幅：相关低砍得深，0.8 以上平均救不了共同偏差。">Ensembles average predictions, never weights. Weight averaging collapses. Member error correlation decides the gain: low correlation cuts deep, above 0.8 averaging cannot fix a shared bias.</p>
+
+<h2 data-en="From genome to core" data-zh="从基因组到核">From genome to core</h2>
+<p data-en="AB is the research line of CoreShell. A tier that can be made exact becomes a code core and the router defaults to it; the evolved genome stays as the research control. Approximate cores report reliability and verifier interception, never a promise of exactness." data-zh="AB 是 CoreShell 的研究线。能精确化的档写成代码核，路由器默认走它；进化基因组留作研究对照。近似核只报可靠性和验算拦截率，不承诺满分。">AB is the research line of CoreShell. A tier that can be made exact becomes a code core and the router defaults to it; the evolved genome stays as the research control. Approximate cores report reliability and verifier interception, never a promise of exactness.</p>
+
+<p class="links">
+<a href="https://coreshell-project.github.io/coreshell/" data-en="CoreShell" data-zh="CoreShell 项目页">CoreShell</a>
+<a href="https://coreshell-project.github.io/" data-en="CoreShell Project" data-zh="组织主页">CoreShell Project</a>
+</p>
+
+<footer data-en="Genome weights are not uploaded. The research ledger is not public. This page documents the method and the registered numbers." data-zh="基因组权重不上传，研究账本不公开。本页只讲方法和登记数字。">Genome weights are not uploaded. The research ledger is not public. This page documents the method and the registered numbers.</footer>
+</main>
+<script>
+(function(){
+var btn=document.getElementById('langBtn');
+function setLang(zh){
+  document.documentElement.lang=zh?'zh':'en';
+  document.querySelectorAll('[data-en]').forEach(function(el){el.textContent=zh?el.dataset.zh:el.dataset.en;});
+  btn.textContent=zh?'English':'中文';
+  try{history.replaceState(null,'',zh?'?lang=zh':location.pathname);}catch(e){}
+}
+var zh=new URLSearchParams(location.search).get('lang')==='zh';
+setLang(zh);
+btn.addEventListener('click',function(){zh=!zh;setLang(zh);});
+})();
+</script>
+</body>
+</html>
