@@ -36,6 +36,26 @@ all seventeen. Round two re-runs only the low scorers, same scoring, to check
 whether the fix actually fixed anything. Tiers are reordered by
 cost-effectiveness, never deleted.
 
+## The large model supervises
+
+A and B evolve. A large model supervises. It splits the problem, sets the
+tiers, and orders the queue by cost-effectiveness. It reads each round's
+feedback — where it stalled, which arms were rejected, what the acceptance
+rate says — and writes the next candidate pool itself, each candidate with
+its cost and risk. Supervision is not gatekeeping; a stuck round gets a new
+pool, not a status report.
+
+The supervisor holds the lines. Adoption lines are pre-registered before a
+run, fresh-seed replication and salt tests are mandatory, and a low score
+triggers a cause hunt before the next mechanism. Every round lands in a
+ledger: prediction before, outcome after, credit labelled. Gains adopt,
+non-gains roll back, and the ledger says why either way.
+
+The boundary is hard. The supervisor never answers in the genomes' place,
+never enters the genome, and the AB hub routes and verifies without doing
+the genomes' work for them. If a tier cannot do it, the refusal stays
+visible. That honesty is what makes the registered scores mean anything.
+
 ## Adoption discipline
 
 A score going up is not adoption. Every mechanism change is pre-registered
